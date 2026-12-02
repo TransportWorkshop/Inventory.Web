@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.local
+*.log
+.env
+.env.*
+!.env.example
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+.idea/
+.vs/
+.DS_Store
