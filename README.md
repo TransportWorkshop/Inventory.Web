@@ -33,10 +33,10 @@ El frontend funciona aunque la API no esté levantada: en ese caso la pantalla m
 
 El despliegue lo hace GitHub Actions, y solo si los checks pasan en `main`.
 
-1. En Cloudflare, crear un proyecto de Pages con **Direct Upload**. Ese nombre es el valor de `CLOUDFLARE_PROJECT_NAME`.
+1. En Cloudflare, crear un proyecto de Pages con **Direct Upload** llamado `transportworkshop-inventory`. Ese nombre es el valor de `CLOUDFLARE_PROJECT_NAME`.
 2. Crear un API Token con el permiso *Cloudflare Pages: Edit*.
 3. En GitHub, ir a *Settings → Secrets and variables → Actions* y cargar:
    - Secrets: `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`.
-   - Variables: `CLOUDFLARE_PROJECT_NAME` y `VITE_API_BASE_URL` (la URL pública de Render, sin barra final).
+   - Variable: `CLOUDFLARE_PROJECT_NAME`. `VITE_API_BASE_URL` ya está cargada con la URL de Render.
 
 Mientras `CLOUDFLARE_PROJECT_NAME` no esté definida, el job de despliegue se omite.
