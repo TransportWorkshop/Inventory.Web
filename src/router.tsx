@@ -1,6 +1,7 @@
 import {createBrowserRouter} from "react-router-dom";
 import Layout from "./components/Layout";
 import { ApiStatus } from './components/ApiStatus'
+import LoginPage from "./pages/LoginPages";
 
 const router = createBrowserRouter([
   {
@@ -12,6 +13,10 @@ const router = createBrowserRouter([
         element: <ApiStatus />,
       },
     ],
+  },
+  {
+    path: "/login",
+    element: <LoginPage />,
   },
 ]);
 
