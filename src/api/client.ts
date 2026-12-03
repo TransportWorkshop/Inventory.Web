@@ -11,12 +11,28 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiGet<T>(path: string, signal: AbortSignal): Promise<T> {
+export function apiGet<T>(path: string, signal: AbortSignal): Promise<T> {
+  return apiRequest<T>(path, signal, {})
+}
+
+export function apiPost<T>(path: string, body: unknown, signal: AbortSignal): Promise<T> {
+  return apiRequest<T>(path, signal, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
+
+async function apiRequest<T>(path: string, signal: AbortSignal, init: RequestInit): Promise<T> {
+  const headers = new Headers(init.headers)
+  headers.set('Accept', 'application/json')
+
   let response: Response
 
   try {
     response = await fetch(path, {
-      headers: { Accept: 'application/json' },
+      ...init,
+      headers,
       signal: AbortSignal.any([signal, AbortSignal.timeout(requestTimeoutMs)]),
     })
   } catch (error) {
@@ -38,3 +54,4 @@ export async function apiGet<T>(path: string, signal: AbortSignal): Promise<T> {
 
   return (await response.json()) as T
 }
+
