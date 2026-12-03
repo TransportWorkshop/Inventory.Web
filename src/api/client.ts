@@ -1,6 +1,7 @@
 const requestTimeoutMs = 10_000
 const connectionErrorMessage = 'No se pudo conectar con el servidor.'
 const gatewayStatuses = [502, 504]
+const unauthorizedListeners = new Set<() => void>()
 
 export class ApiError extends Error {
   readonly status: number | null
@@ -8,6 +9,14 @@ export class ApiError extends Error {
   constructor(message: string, status: number | null) {
     super(message)
     this.status = status
+  }
+}
+
+export function subscribeToUnauthorized(listener: () => void): () => void {
+  unauthorizedListeners.add(listener)
+
+  return () => {
+    unauthorizedListeners.delete(listener)
   }
 }
 
@@ -42,6 +51,12 @@ async function apiRequest<T>(path: string, signal: AbortSignal, init: RequestIni
 
   if (gatewayStatuses.includes(response.status)) {
     throw new ApiError(connectionErrorMessage, response.status)
+  }
+
+  if (response.status === 401) {
+    for (const listener of unauthorizedListeners) {
+      listener()
+    }
   }
 
   if (!response.ok) {
