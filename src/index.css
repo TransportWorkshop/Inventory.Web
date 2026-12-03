@@ -1,34 +1,29 @@
-:root {
-  --text: #1f2933;
-  --muted: #5f6b7a;
-  --bg: #f5f7fa;
-  --surface: #ffffff;
-  --border: #dde3ea;
-  --accent: #1d4ed8;
-  --ok: #15803d;
-  --warn: #b45309;
-  --error: #b91c1c;
-  --idle: #94a3b8;
+@import "tailwindcss";
 
-  color-scheme: light dark;
-  font: 16px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
-  color: var(--text);
-  background: var(--bg);
+@theme {
+  --color-primary: #1D4E89;
+  --color-primary-hover: #163D6B;
+  --color-accent: #F59E0B;
+
+  --color-bg: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-border: #E2E8F0;
+
+  --color-text: #0F172A;
+  --color-muted: #475569;
+
+  --color-success: #15803D;
+  --color-warning: #B45309;
+  --color-danger: #B91C1C;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #e5e7eb;
-    --muted: #9ca3af;
-    --bg: #111418;
-    --surface: #1a1e24;
-    --border: #2c323b;
-    --accent: #60a5fa;
-    --ok: #4ade80;
-    --warn: #fbbf24;
-    --error: #f87171;
-    --idle: #64748b;
-  }
+
+
+:root {
+  color-scheme: light dark;
+  font: 16px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--color-text);
+  background: var(--color-bg);
 }
 
 * {
@@ -37,7 +32,8 @@
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--color-bg);
+  color: var(--color-text);
 }
 
 .page {
@@ -52,8 +48,8 @@ body {
   align-items: baseline;
   gap: 4px 12px;
   padding: 16px 24px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 
 .brand {
@@ -61,7 +57,7 @@ body {
 }
 
 .tag {
-  color: var(--muted);
+  color: var(--color-muted);
   font-size: 0.875rem;
 }
 
@@ -80,14 +76,14 @@ h1 {
 
 .lead {
   margin: 0 0 24px;
-  color: var(--muted);
+  color: var(--color-muted);
 }
 
 .status-card {
   padding: 20px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
-  background: var(--surface);
+  background: var(--color-surface);
 }
 
 .status-row {
@@ -104,35 +100,35 @@ h1 {
 }
 
 .status-checking {
-  background: var(--idle);
+  background: var(--color-idle);
   animation: pulse 1.2s ease-in-out infinite;
 }
 
 .status-online {
-  background: var(--ok);
+  background: var(--color-success);
 }
 
 .status-degraded {
-  background: var(--warn);
+  background: var(--color-warning);
 }
 
 .status-offline {
-  background: var(--error);
+  background: var(--color-danger);
 }
 
 .status-detail {
   margin: 8px 0 0 20px;
-  color: var(--muted);
+  color: var(--color-muted);
   font-size: 0.875rem;
 }
 
 button {
   margin-top: 16px;
   padding: 8px 14px;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--color-accent);
   border-radius: 6px;
   background: transparent;
-  color: var(--accent);
+  color: var(--color-accent);
   font: inherit;
   font-size: 0.875rem;
   cursor: pointer;
@@ -144,13 +140,13 @@ button:disabled {
 }
 
 button:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
 .footer {
   padding: 16px 24px;
-  color: var(--muted);
+  color: var(--color-muted);
   font-size: 0.8125rem;
   text-align: center;
 }
