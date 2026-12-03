@@ -1,5 +1,6 @@
 import {createBrowserRouter} from "react-router-dom";
 import Layout from "./components/Layout";
+import { ApiStatus } from './components/ApiStatus'
 
 const router = createBrowserRouter([
   {
@@ -8,7 +9,7 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <div>Inicio</div>,
+        element: <ApiStatus />,
       },
     ],
   },
