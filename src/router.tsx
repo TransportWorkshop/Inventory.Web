@@ -8,7 +8,7 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <div>Inicion</div>,
+        element: <div>Inicio</div>,
       },
     ],
   },
