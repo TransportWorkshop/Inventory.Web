@@ -1,5 +1,4 @@
-const baseUrl = import.meta.env.VITE_API_BASE_URL ?? ''
-const requestTimeoutMs = 70_000
+const requestTimeoutMs = 10_000
 const connectionErrorMessage = 'No se pudo conectar con el servidor.'
 const gatewayStatuses = [502, 504]
 
@@ -16,7 +15,7 @@ export async function apiGet<T>(path: string, signal: AbortSignal): Promise<T> {
   let response: Response
 
   try {
-    response = await fetch(`${baseUrl}${path}`, {
+    response = await fetch(path, {
       headers: { Accept: 'application/json' },
       signal: AbortSignal.any([signal, AbortSignal.timeout(requestTimeoutMs)]),
     })

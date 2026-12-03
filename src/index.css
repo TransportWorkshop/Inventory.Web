@@ -103,8 +103,7 @@ h1 {
   flex-shrink: 0;
 }
 
-.status-checking,
-.status-waking {
+.status-checking {
   background: var(--idle);
   animation: pulse 1.2s ease-in-out infinite;
 }
@@ -163,8 +162,7 @@ button:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .status-checking,
-  .status-waking {
+  .status-checking {
     animation: none;
   }
 }
