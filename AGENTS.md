@@ -6,7 +6,7 @@ Proyecto: Inventory.Web, el frontend de gestión de inventario de repuestos de u
 
 - React 19, TypeScript estricto, Vite y ESLint (typescript-eslint con reglas estrictas).
 - React Router se incorpora cuando haya más de una pantalla.
-- Despliegue en Cloudflare Pages.
+- Ejecución local con `npm run dev`. Sin infraestructura online por ahora.
 - La API está en el repositorio independiente Inventory.Api.
 
 ## Reglas obligatorias de código
@@ -27,9 +27,7 @@ Proyecto: Inventory.Web, el frontend de gestión de inventario de repuestos de u
 
 - `src/api/client.ts` es el único punto de acceso HTTP. Cada recurso tiene su módulo en `src/api/` con funciones tipadas.
 - Componentes en `src/components/`. Las pantallas se agrupan por funcionalidad cuando existan.
-- Variables de entorno:
-  - `VITE_API_BASE_URL`: URL de la API en producción. Vacía en local, donde se usa el proxy de Vite.
-  - `API_PROXY_TARGET`: destino del proxy local.
+- Variable de entorno `API_PROXY_TARGET`: destino del proxy local hacia la API.
 - Los cambios en contratos API, dependencias o arquitectura se coordinan con el líder técnico.
 
 ## Flujo de trabajo
