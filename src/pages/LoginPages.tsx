@@ -26,7 +26,7 @@ export default function LoginPage() {
           />
         </label>
 
-        <button className="w-full rounded-md bg-primary px-4 py-2 text-on-primary" type="submit" disabled>
+        <button className="w-full rounded-md px-4 py-2" type="submit" disabled>
           Ingresar
         </button>
       </form>
