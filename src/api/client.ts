@@ -1,6 +1,9 @@
+import { clearToken, getToken } from '../auth/token'
+
 const requestTimeoutMs = 10_000
 const connectionErrorMessage = 'No se pudo conectar con el servidor.'
 const gatewayStatuses = [502, 504]
+const unauthorizedListeners = new Set<() => void>()
 
 export class ApiError extends Error {
   readonly status: number | null
@@ -11,12 +14,41 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiGet<T>(path: string, signal: AbortSignal): Promise<T> {
+export function subscribeToUnauthorized(listener: () => void): () => void {
+  unauthorizedListeners.add(listener)
+
+  return () => {
+    unauthorizedListeners.delete(listener)
+  }
+}
+
+export function apiGet<T>(path: string, signal: AbortSignal): Promise<T> {
+  return apiRequest<T>(path, signal, {})
+}
+
+export function apiPost<T>(path: string, body: unknown, signal: AbortSignal): Promise<T> {
+  return apiRequest<T>(path, signal, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
+
+async function apiRequest<T>(path: string, signal: AbortSignal, init: RequestInit): Promise<T> {
+  const headers = new Headers(init.headers)
+  headers.set('Accept', 'application/json')
+
+  const token = getToken()
+  if (token !== null) {
+    headers.set('Authorization', `Bearer ${token}`)
+  }
+
   let response: Response
 
   try {
     response = await fetch(path, {
-      headers: { Accept: 'application/json' },
+      ...init,
+      headers,
       signal: AbortSignal.any([signal, AbortSignal.timeout(requestTimeoutMs)]),
     })
   } catch (error) {
@@ -26,6 +58,13 @@ export async function apiGet<T>(path: string, signal: AbortSignal): Promise<T> {
 
   if (gatewayStatuses.includes(response.status)) {
     throw new ApiError(connectionErrorMessage, response.status)
+  }
+
+  if (response.status === 401) {
+    clearToken()
+    for (const listener of unauthorizedListeners) {
+      listener()
+    }
   }
 
   if (!response.ok) {
@@ -38,3 +77,4 @@ export async function apiGet<T>(path: string, signal: AbortSignal): Promise<T> {
 
   return (await response.json()) as T
 }
+
