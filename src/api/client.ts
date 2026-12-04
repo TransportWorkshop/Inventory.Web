@@ -1,3 +1,5 @@
+import { clearToken, getToken } from '../auth/token'
+
 const requestTimeoutMs = 10_000
 const connectionErrorMessage = 'No se pudo conectar con el servidor.'
 const gatewayStatuses = [502, 504]
@@ -36,6 +38,11 @@ async function apiRequest<T>(path: string, signal: AbortSignal, init: RequestIni
   const headers = new Headers(init.headers)
   headers.set('Accept', 'application/json')
 
+  const token = getToken()
+  if (token !== null) {
+    headers.set('Authorization', `Bearer ${token}`)
+  }
+
   let response: Response
 
   try {
@@ -54,6 +61,7 @@ async function apiRequest<T>(path: string, signal: AbortSignal, init: RequestIni
   }
 
   if (response.status === 401) {
+    clearToken()
     for (const listener of unauthorizedListeners) {
       listener()
     }
