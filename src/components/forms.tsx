@@ -1,0 +1,101 @@
+'use client'
+
+import { useActionState, type InputHTMLAttributes, type ReactNode } from 'react'
+import { useFormStatus } from 'react-dom'
+import type { FormState } from '@/lib/types'
+
+type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
+  name: string
+  label: string
+  state: FormState
+  hint?: string
+}
+
+export function Field({ name, label, state, hint, defaultValue, ...input }: FieldProps) {
+  const error = state.errors?.[name]?.[0]
+  const describedBy = [hint && `${name}-hint`, error && `${name}-error`].filter(Boolean).join(' ') || undefined
+  return (
+    <div className="space-y-1">
+      <label htmlFor={name} className="block font-medium">{label}</label>
+      <input
+        id={name}
+        name={name}
+        className="field"
+        defaultValue={state.values?.[name] ?? defaultValue}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+        {...input}
+      />
+      {hint && <p id={`${name}-hint`} className="text-sm text-steel-soft">{hint}</p>}
+      {error && <p id={`${name}-error`} className="text-sm font-medium text-alert">{error}</p>}
+    </div>
+  )
+}
+
+export function SelectField({ name, label, state, defaultValue, children, required }: {
+  name: string
+  label: string
+  state: FormState
+  defaultValue?: string
+  children: ReactNode
+  required?: boolean
+}) {
+  const error = state.errors?.[name]?.[0]
+  return (
+    <div className="space-y-1">
+      <label htmlFor={name} className="block font-medium">{label}</label>
+      <select
+        id={name}
+        name={name}
+        className="field"
+        defaultValue={state.values?.[name] ?? defaultValue}
+        required={required}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${name}-error` : undefined}
+      >
+        {children}
+      </select>
+      {error && <p id={`${name}-error`} className="text-sm font-medium text-alert">{error}</p>}
+    </div>
+  )
+}
+
+export function FormMessage({ state }: { state: FormState }) {
+  if (!state.message) return null
+  return state.ok ? (
+    <p role="status" className="rounded border-l-4 border-ok bg-white px-3 py-2 font-medium text-ok">{state.message}</p>
+  ) : (
+    <p role="alert" className="rounded border-l-4 border-alert bg-white px-3 py-2 font-medium text-alert">{state.message}</p>
+  )
+}
+
+export function SubmitButton({ children, pendingLabel, className = 'button' }: { children: ReactNode; pendingLabel: string; className?: string }) {
+  const { pending } = useFormStatus()
+  return (
+    <button type="submit" className={className} disabled={pending} aria-disabled={pending}>
+      {pending ? pendingLabel : children}
+    </button>
+  )
+}
+
+export function ActionButton({ action, label, pendingLabel, className = 'button-quiet', confirmation }: {
+  action: () => Promise<FormState>
+  label: string
+  pendingLabel: string
+  className?: string
+  confirmation?: string
+}) {
+  const [state, formAction] = useActionState<FormState>(action, {})
+  return (
+    <form
+      action={formAction}
+      onSubmit={(event) => {
+        if (confirmation && !window.confirm(confirmation)) event.preventDefault()
+      }}
+      className="inline-flex flex-col gap-1"
+    >
+      <SubmitButton pendingLabel={pendingLabel} className={className}>{label}</SubmitButton>
+      {state.message && !state.ok && <span role="alert" className="text-sm text-alert">{state.message}</span>}
+    </form>
+  )
+}
