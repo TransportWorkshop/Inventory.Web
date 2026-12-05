@@ -4,9 +4,9 @@ Proyecto: Inventory.Web, el frontend de gestión de inventario de repuestos de u
 
 ## Stack
 
-- React 19, TypeScript estricto, Vite y ESLint (typescript-eslint con reglas estrictas).
-- React Router se incorpora cuando haya más de una pantalla.
-- Ejecución local con `npm run dev`. Sin infraestructura online por ahora.
+- Next.js 16 con App Router, React 19, TypeScript estricto y Tailwind CSS 4.
+- ESLint con `eslint-config-next` y typescript-eslint en modo estricto con tipos.
+- Ejecución local con `npm run dev`, sin Docker.
 - La API está en el repositorio independiente Inventory.Api.
 
 ## Reglas obligatorias de código
@@ -18,16 +18,20 @@ Proyecto: Inventory.Web, el frontend de gestión de inventario de repuestos de u
 - Toda la interfaz de usuario en español.
 - Máxima simplicidad y código autoexplicativo. Aplicar SOLID, KISS, DRY y YAGNI con criterio.
 - Sin abstracciones prematuras ni dependencias innecesarias, y sin librerías visuales (UI kits) salvo acuerdo con el líder técnico.
-- Sin funcionalidades ficticias, sin datos simulados y sin pantallas que aparenten funciones no implementadas.
+- Sin funcionalidades ficticias, sin datos simulados y sin botones o pantallas que aparenten funciones no implementadas.
 - Sin duplicar lógica. No anticipar necesidades futuras.
 - No incorporar código, configuraciones, secretos ni conexiones de otros proyectos.
 - Prohibido usar `any` y aserciones no nulas (`!`).
 
 ## Arquitectura
 
-- `src/api/client.ts` es el único punto de acceso HTTP. Cada recurso tiene su módulo en `src/api/` con funciones tipadas.
-- Componentes en `src/components/`. Las pantallas se agrupan por funcionalidad cuando existan.
-- Variable de entorno `API_PROXY_TARGET`: destino del proxy local hacia la API.
+- Rutas en `src/app/` con App Router. Las páginas son Server Components por defecto; `'use client'` solo donde haga falta interacción.
+- `src/lib/api.ts` (solo servidor) es el único punto de acceso HTTP a la API. Agrega el token Bearer leído de la cookie httpOnly `inventory_session`.
+- Las mutaciones son Server Actions en `src/lib/actions/`, con validación en el servidor y estado de formulario `FormState` consumido con `useActionState`.
+- El navegador nunca recibe el token ni llama a la API directamente. Ningún secreto en variables `NEXT_PUBLIC_`.
+- `src/lib/session.ts` resuelve el usuario actual; las páginas protegidas usan `requireUser` o `requireAdmin`.
+- Componentes compartidos en `src/components/`. El estado global se limita a la sesión (`SessionProvider`).
+- Variable de entorno `API_BASE_URL`: URL de la API, leída solo en el servidor.
 - Los cambios en contratos API, dependencias o arquitectura se coordinan con el líder técnico.
 
 ## Flujo de trabajo
