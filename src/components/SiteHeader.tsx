@@ -25,7 +25,7 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3">
         <Link href="/" className="flex items-baseline gap-2" onClick={() => { setOpen(false) }}>
           <span className="bin-tag text-lg">Pañol</span>
-          <span className="hidden text-sm text-white/70 sm:inline">Inventario del taller</span>
+          <span className="hidden text-sm text-white/70 sm:inline">Taller de transporte y repuestos</span>
         </Link>
 
         {user && (
