@@ -26,9 +26,9 @@ export function StockGauge({ part }: { part: Pick<Part, 'stock' | 'minimumStock'
   const marker = Math.min(100, Math.round((part.minimumStock / reference) * 100))
   return (
     <div className="min-w-32">
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="font-display text-xl font-bold">{part.stock}</span>
-        <span className="text-xs text-steel-soft">mín. {part.minimumStock} {part.unit}</span>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+        <span className="flex items-baseline gap-2"><span className="font-display text-xl font-bold">{part.stock}</span><StockStatus part={part} /></span>
+        <span className="text-xs text-ink-soft">mín. {part.minimumStock} {part.unit}</span>
       </div>
       <div
         className="relative mt-1 h-2 rounded-full bg-bench"
@@ -39,27 +39,62 @@ export function StockGauge({ part }: { part: Pick<Part, 'stock' | 'minimumStock'
         aria-valuenow={part.stock}
       >
         <div className={`h-2 rounded-full ${part.isLowStock ? 'bg-signal' : 'bg-workshop'}`} style={{ width: `${String(fill)}%` }} />
-        <div className="absolute -top-1 h-4 w-0.5 bg-steel" style={{ left: `${String(marker)}%` }} />
+        <div className="absolute -top-1 h-4 w-0.5 bg-ink" style={{ left: `${String(marker)}%` }} />
       </div>
-      {part.isLowStock && <p className="mt-1 text-xs font-semibold text-steel">Por debajo del mínimo</p>}
     </div>
   )
 }
 
+function StockStatus({ part }: { part: Pick<Part, 'stock' | 'isLowStock'> }) {
+  const [label, dot] = part.stock === 0 ? ['Sin stock', 'bg-alert'] : part.isLowStock ? ['Bajo stock', 'bg-signal'] : ['En stock', 'bg-ok']
+  return (
+    <span className="flex items-center gap-1.5 text-xs font-medium">
+      <span aria-hidden="true" className={`size-2 rounded-full ${dot}`} />
+      {label}
+    </span>
+  )
+}
+
 export function StatusBadge({ status }: { status: WorkOrderStatus }) {
-  const styles: Record<WorkOrderStatus, string> = {
-    Open: 'border-workshop text-workshop',
-    InProgress: 'border-signal bg-signal/20 text-steel',
-    Closed: 'border-line text-steel-soft',
+  const dots: Record<WorkOrderStatus, string> = {
+    Open: 'bg-accent',
+    InProgress: 'bg-signal',
+    Closed: 'bg-ink-soft',
   }
-  return <span className={`rounded border px-2 py-0.5 text-sm font-medium ${styles[status]}`}>{statusLabels[status]}</span>
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface px-2.5 py-0.5 text-sm font-medium">
+      <span aria-hidden="true" className={`size-2 rounded-full ${dots[status]}`} />
+      {statusLabels[status]}
+    </span>
+  )
+}
+
+export function PlateTag({ plate }: { plate: string }) {
+  return (
+    <span className="inline-block shrink-0 overflow-hidden rounded-md border-2 border-steel bg-white text-center text-steel">
+      <span aria-hidden="true" className="block h-2 bg-workshop" />
+      <span className="block px-3 py-1 font-display text-2xl font-bold tracking-widest">{plate}</span>
+    </span>
+  )
+}
+
+export function PageHeader({ title, description, action }: { title: string; description?: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <header className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
+      <div className="max-w-2xl">
+        <h1 className="text-3xl sm:text-4xl">{title}</h1>
+        {description && <p className="mt-1 text-ink-soft">{description}</p>}
+      </div>
+      {action}
+    </header>
+  )
 }
 
 export function EmptyState({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <div className="panel px-6 py-10 text-center">
+    <div className="rounded-md border border-dashed border-line bg-surface px-6 py-10 text-center">
       <p className="font-display text-xl font-semibold">{title}</p>
-      {children && <div className="mt-2 text-steel-soft">{children}</div>}
+      {children && <div className="mx-auto mt-2 max-w-md text-ink-soft">{children}</div>}
     </div>
   )
 }

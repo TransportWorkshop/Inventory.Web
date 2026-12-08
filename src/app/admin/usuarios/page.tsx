@@ -1,0 +1,77 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { EmptyState, Pagination } from '@/components/display'
+import { ActionButton } from '@/components/forms'
+import { reviewRegistration, setUserStatus } from '@/lib/actions/admin'
+import { apiGet } from '@/lib/api'
+import { can, canManageAccount, protectedRoles } from '@/lib/permissions'
+import { getCurrentUser } from '@/lib/session'
+import type { Company, ManagedUser, Page, Role } from '@/lib/types'
+import { roleLabel } from '../roleLabels'
+import { UserForm } from './UserForm'
+
+export const metadata: Metadata = { title: 'Usuarios' }
+
+export default async function UsersPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+  const page = Math.max(1, Number((await searchParams).page) || 1)
+  const [users, roles, companies, current] = await Promise.all([
+    apiGet<Page<ManagedUser>>(`/api/users?page=${String(page)}&pageSize=25`),
+    apiGet<Role[]>('/api/roles'),
+    apiGet<Company[]>('/api/companies'),
+    getCurrentUser(),
+  ])
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[22rem_1fr]">
+      <section className="panel h-fit p-5" aria-labelledby="new-user">
+        <h2 id="new-user" className="text-2xl">Nuevo usuario</h2>
+        <UserForm roles={can(current, 'admin') ? roles : roles.filter((role) => !protectedRoles.includes(role.name))} branches={companies.flatMap((company) => company.branches)} />
+      </section>
+      <section aria-labelledby="user-list">
+        <h2 id="user-list" className="sr-only">Cuentas registradas</h2>
+        {users.items.length === 0 ? (
+          <EmptyState title="No hay cuentas registradas" />
+        ) : (
+          <ul className="panel divide-y divide-line">
+            {users.items.map((user) => (
+              <li key={user.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                <div className="min-w-0">
+                  <Link href={`/admin/usuarios/${user.id}`} className="font-medium text-accent underline-offset-2 hover:underline">
+                    {user.displayName}
+                  </Link>
+                  {user.id === current?.id && <span className="ml-2 text-sm text-ink-soft">(su cuenta)</span>}
+                  <p className="truncate text-sm text-ink-soft">{user.userName}, {user.email}</p>
+                  <p className="mt-1 flex flex-wrap gap-1 text-sm">
+                    {user.roles.map((role) => (
+                      <span key={role} className="rounded bg-bench px-1.5 py-0.5">{roleLabel(role)}</span>
+                    ))}
+                    {user.approvalStatus === 'Pending' && <span className="rounded border border-signal px-1.5 py-0.5">Pendiente de aprobación</span>}
+                    {user.approvalStatus === 'Rejected' && <span className="rounded border border-alert px-1.5 py-0.5 text-alert">Solicitud rechazada</span>}
+                    {user.approvalStatus === 'Approved' && !user.isEnabled && <span className="rounded border border-alert px-1.5 py-0.5 text-alert">Deshabilitada</span>}
+                  </p>
+                  {user.approvalStatus === 'Pending' && user.branchIds.length === 0 && <p className="mt-1 text-sm text-ink-soft">Abra la cuenta y asígnele un local antes de aprobarla.</p>}
+                </div>
+                {user.approvalStatus === 'Pending' && canManageAccount(current, user.roles) && (
+                  <div className="flex flex-wrap gap-2">
+                    <ActionButton action={reviewRegistration.bind(null, user.id, true)} label="Aprobar" pendingLabel="Guardando…" className="button" />
+                    <ActionButton action={reviewRegistration.bind(null, user.id, false)} label="Rechazar" pendingLabel="Guardando…" className="button-danger" confirmation={`¿Rechazar la solicitud de ${user.displayName}?`} />
+                  </div>
+                )}
+                {user.approvalStatus === 'Approved' && user.id !== current?.id && canManageAccount(current, user.roles) && (
+                  <ActionButton
+                    action={setUserStatus.bind(null, user.id, !user.isEnabled)}
+                    label={user.isEnabled ? 'Deshabilitar' : 'Habilitar'}
+                    pendingLabel="Guardando…"
+                    className={user.isEnabled ? 'button-danger' : 'button-quiet'}
+                    confirmation={user.isEnabled ? `¿Deshabilitar la cuenta de ${user.displayName}? Su sesión se cerrará.` : undefined}
+                  />
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <Pagination basePath="/admin/usuarios" page={users.page} pageSize={users.pageSize} total={users.total} params={{}} />
+      </section>
+    </div>
+  )
+}

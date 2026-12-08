@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -37,3 +37,33 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run build
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://inventory-zeta-teal.vercel.app
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npx --yes vercel@68.9.0 pull --yes --environment=production --token="$VERCEL_TOKEN"
+      - run: npx --yes vercel@68.9.0 build --prod --token="$VERCEL_TOKEN"
+      - run: npx --yes vercel@68.9.0 deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+
+      - name: Smoke test
+        run: curl -fsS --retry 5 --retry-delay 10 --retry-all-errors -o /dev/null https://inventory-zeta-teal.vercel.app/login

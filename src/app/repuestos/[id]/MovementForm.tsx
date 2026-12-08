@@ -12,9 +12,11 @@ const hints: Record<string, string> = {
   Adjustment: 'Corrige el stock tras un conteo. Use valores negativos para descontar.',
 }
 
-export function MovementForm({ partId, unit, orders }: { partId: number; unit: string; orders: WorkOrder[] }) {
+type MovementOption = 'Entry' | 'Exit' | 'Adjustment'
+
+export function MovementForm({ partId, unit, orders, types, ownOrdersOnly }: { partId: number; unit: string; orders: WorkOrder[]; types: MovementOption[]; ownOrdersOnly: boolean }) {
   const [state, action] = useActionState(registerMovement.bind(null, partId), {})
-  const [type, setType] = useState(state.values?.type ?? 'Entry')
+  const [type, setType] = useState<string>(state.values?.type ?? types[0] ?? 'Exit')
 
   return (
     <form action={action} className="mt-4 space-y-4">
@@ -22,14 +24,14 @@ export function MovementForm({ partId, unit, orders }: { partId: number; unit: s
       <fieldset className="space-y-2">
         <legend className="font-medium">Tipo</legend>
         <div className="grid grid-cols-3 gap-2">
-          {(['Entry', 'Exit', 'Adjustment'] as const).map((option) => (
-            <label key={option} className="flex cursor-pointer items-center justify-center rounded border border-line px-2 py-2 text-sm has-[:checked]:border-steel has-[:checked]:bg-signal has-[:checked]:font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-workshop">
+          {types.map((option) => (
+            <label key={option} className="flex cursor-pointer items-center justify-center rounded border border-line px-2 py-2 text-sm has-[:checked]:border-steel has-[:checked]:bg-signal has-[:checked]:text-steel has-[:checked]:font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-workshop">
               <input type="radio" name="type" value={option} checked={type === option} onChange={() => { setType(option) }} className="sr-only" />
               {option === 'Entry' ? 'Entrada' : option === 'Exit' ? 'Salida' : 'Ajuste'}
             </label>
           ))}
         </div>
-        <p className="text-sm text-steel-soft">{hints[type]}</p>
+        <p className="text-sm text-ink-soft">{hints[type]}</p>
       </fieldset>
       <Field
         name="quantity"
@@ -44,7 +46,7 @@ export function MovementForm({ partId, unit, orders }: { partId: number; unit: s
       />
       {type === 'Exit' && (
         orders.length === 0 ? (
-          <p role="alert" className="text-sm text-alert">No hay órdenes abiertas o en curso. Abra una orden antes de registrar una salida.</p>
+          <p role="alert" className="text-sm text-alert">{ownOrdersOnly ? 'No tiene órdenes en curso. Inicie el trabajo de una orden desde Órdenes de trabajo para registrar salidas.' : 'No hay órdenes abiertas o en curso. Abra una orden antes de registrar una salida.'}</p>
         ) : (
           <SelectField name="workOrderId" label="Orden de trabajo" state={state} defaultValue="" required>
             <option value="">Seleccione una orden</option>

@@ -66,6 +66,8 @@ export type Vehicle = {
   brand: string
   model: string
   isEnabled: boolean
+  clientId: number | null
+  clientName: string | null
 }
 
 export type WorkOrderStatus = 'Open' | 'InProgress' | 'Closed'
@@ -78,6 +80,12 @@ export type WorkOrder = {
   status: WorkOrderStatus
   createdByName: string
   createdAt: string
+  closedByName: string | null
+  closedAt: string | null
+  clientName: string | null
+  startedById: string | null
+  startedByName: string | null
+  startedAt: string | null
 }
 
 export type Dashboard = {
@@ -93,4 +101,55 @@ export type FormState = {
   message?: string
   errors?: Record<string, string[]>
   values?: Record<string, string>
+}
+
+export type ManagedUser = User & {
+  isEnabled: boolean
+  branchIds: number[]
+  approvalStatus: 'Pending' | 'Approved' | 'Rejected'
+}
+
+export type Role = {
+  id: string
+  name: string
+  description: string
+}
+
+export type Branch = {
+  id: number
+  companyId: number
+  companyName: string
+  name: string
+  address: string | null
+  isEnabled: boolean
+}
+
+export type Company = {
+  id: number
+  name: string
+  isEnabled: boolean
+  branches: Branch[]
+}
+
+export type MyBranches = {
+  activeBranchId: number | null
+  branches: Branch[]
+}
+
+export type Client = {
+  id: number
+  name: string
+  taxId: string | null
+  contact: string | null
+  isEnabled: boolean
+}
+
+export type AuditEntry = {
+  id: number
+  occurredAt: string
+  userName: string | null
+  action: string
+  entityType: string
+  entityId: string
+  summary: string
 }

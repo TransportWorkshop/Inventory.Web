@@ -3,7 +3,8 @@ import { cache } from 'react'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { ApiError, apiGetIfAuthenticated, sessionCookie } from './api'
-import type { User } from './types'
+import { can, type Permission } from './permissions'
+import type { MyBranches, User } from './types'
 
 export const getCurrentUser = cache(async (): Promise<User | null> => {
   if (!(await cookies()).has(sessionCookie)) return null
@@ -15,9 +16,10 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
   }
 })
 
-export function isAdmin(user: User | null): boolean {
-  return user?.roles.includes('Administrator') ?? false
-}
+export const getMyBranches = cache(async (): Promise<MyBranches | null> => {
+  if (!(await getCurrentUser())) return null
+  return apiGetIfAuthenticated<MyBranches>('/api/branches/mine').catch(() => null)
+})
 
 export async function requireUser(): Promise<User> {
   const user = await getCurrentUser()
@@ -25,8 +27,8 @@ export async function requireUser(): Promise<User> {
   return user
 }
 
-export async function requireAdmin(): Promise<User> {
+export async function requirePermission(permission: Permission): Promise<User> {
   const user = await requireUser()
-  if (!isAdmin(user)) redirect('/')
+  if (!can(user, permission)) redirect('/')
   return user
 }

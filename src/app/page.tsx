@@ -1,48 +1,73 @@
 import Link from 'next/link'
-import { formatDate, movementLabels, StatusBadge, StockGauge } from '@/components/display'
+import { formatDate, movementLabels, PageHeader, StatusBadge, StockGauge } from '@/components/display'
+import { type Bar, BarList } from '@/components/BarList'
 import { apiGet } from '@/lib/api'
+import { summarizeUsage } from '@/lib/movements'
 import { getCurrentUser } from '@/lib/session'
-import type { Dashboard } from '@/lib/types'
+import type { Dashboard, Movement, MovementType, Page } from '@/lib/types'
+
+const movementRules: [MovementType, string][] = [
+  ['Entry', 'Suma unidades al stock, por ejemplo al recibir una compra.'],
+  ['Exit', 'Descuenta lo usado y queda vinculada a una orden de trabajo abierta o en curso.'],
+  ['Adjustment', 'Corrige el stock después de un conteo físico, en más o en menos.'],
+  ['Reversal', 'Anula un movimiento anterior sin borrarlo, con el motivo registrado.'],
+]
 
 export default async function HomePage() {
   const user = await getCurrentUser()
   if (!user) return <Welcome />
 
-  const dashboard = await apiGet<Dashboard>('/api/dashboard')
+  const [dashboard, sample] = await Promise.all([
+    apiGet<Dashboard>('/api/dashboard'),
+    apiGet<Page<Movement>>('/api/movements?page=1&pageSize=100'),
+  ])
   const activeOrders = [...dashboard.inProgressOrders.items, ...dashboard.openOrders.items]
+  const typeTones: Record<MovementType, Bar['tone']> = { Entry: 'ok', Exit: 'alert', Adjustment: 'workshop', Reversal: 'signal' }
+  const byType: Bar[] = (Object.keys(movementLabels) as MovementType[]).map((type) => ({
+    label: movementLabels[type],
+    value: sample.items.filter((movement) => movement.type === type).length,
+    tone: typeTones[type],
+  }))
+  const mostUsed: Bar[] = summarizeUsage(sample.items)
+    .filter((usage) => usage.used > 0)
+    .sort((a, b) => b.used - a.used)
+    .slice(0, 5)
+    .map((usage) => ({ label: `${usage.partCode}, ${usage.partName}`, value: usage.used, tone: 'workshop' }))
+  const oldest = sample.items.at(-1)
+  const sampleScope = `${sample.items.length === sample.total ? 'Los' : 'Últimos'} ${String(sample.items.length)} movimientos${oldest ? `, desde el ${formatDate(oldest.createdAt)}` : ''}${sample.items.length < sample.total ? ` de ${String(sample.total)}` : ''}.`
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-4xl">Panel del pañol</h1>
-          <p className="text-steel-soft">Hola, {user.displayName}. Este es el estado actual del inventario.</p>
-        </div>
-        <Link href="/repuestos" className="button">Ver repuestos</Link>
-      </header>
+      <PageHeader
+        title="Panel del pañol"
+        description={`Hola, ${user.displayName}. Este es el estado actual del inventario.`}
+        action={<Link href="/repuestos" className="button">Ver repuestos</Link>}
+      />
 
-      <dl className="grid gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-4">
+      <ul aria-label="Resumen" className="grid grid-cols-2 gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-4">
         {[
-          ['Repuestos habilitados', dashboard.partCount],
-          ['Bajo stock mínimo', dashboard.lowStockParts.total],
-          ['Órdenes abiertas', dashboard.openOrders.total],
-          ['Órdenes en curso', dashboard.inProgressOrders.total],
-        ].map(([label, value]) => (
-          <div key={label} className="bg-white px-4 py-3">
-            <dt className="text-sm text-steel-soft">{label}</dt>
-            <dd className="font-display text-3xl font-bold">{value}</dd>
-          </div>
+          { label: 'Repuestos habilitados', value: dashboard.partCount, href: '/repuestos', alert: false },
+          { label: 'Bajo stock mínimo', value: dashboard.lowStockParts.total, href: '/repuestos?bajo=1', alert: dashboard.lowStockParts.total > 0 },
+          { label: 'Órdenes abiertas', value: dashboard.openOrders.total, href: '/ordenes?estado=Open', alert: false },
+          { label: 'Órdenes en curso', value: dashboard.inProgressOrders.total, href: '/ordenes?estado=InProgress', alert: false },
+        ].map(({ label, value, href, alert }) => (
+          <li key={label} className="flex">
+            <Link href={href} className={`group flex flex-1 flex-col px-4 py-4 transition-colors ${alert ? 'bg-signal text-steel hover:bg-signal/85' : 'bg-surface hover:bg-bench'}`}>
+              <span className={`text-sm group-hover:underline ${alert ? 'font-semibold text-steel' : 'text-ink-soft'}`}>{label}</span>
+              <span className="font-display text-4xl font-bold">{value}</span>
+            </Link>
+          </li>
         ))}
-      </dl>
+      </ul>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className="panel p-4" aria-labelledby="low-stock">
           <div className="flex items-baseline justify-between">
             <h2 id="low-stock" className="text-2xl">Para reponer</h2>
-            <Link href="/repuestos?bajo=1" className="text-sm text-workshop underline">Ver todos</Link>
+            <Link href="/repuestos?bajo=1" className="text-sm font-medium text-accent underline-offset-2 hover:underline">Ver todos</Link>
           </div>
           {dashboard.lowStockParts.items.length === 0 ? (
-            <p className="mt-3 text-steel-soft">Todos los repuestos habilitados están por encima del mínimo.</p>
+            <p className="mt-3 text-ink-soft">Todos los repuestos habilitados están por encima del mínimo.</p>
           ) : (
             <ul className="mt-3 divide-y divide-line">
               {dashboard.lowStockParts.items.map((part) => (
@@ -61,17 +86,17 @@ export default async function HomePage() {
         <section className="panel p-4" aria-labelledby="orders">
           <div className="flex items-baseline justify-between">
             <h2 id="orders" className="text-2xl">Órdenes activas</h2>
-            <Link href="/ordenes" className="text-sm text-workshop underline">Ver todas</Link>
+            <Link href="/ordenes" className="text-sm font-medium text-accent underline-offset-2 hover:underline">Ver todas</Link>
           </div>
           {activeOrders.length === 0 ? (
-            <p className="mt-3 text-steel-soft">No hay órdenes abiertas ni en curso.</p>
+            <p className="mt-3 text-ink-soft">No hay órdenes abiertas ni en curso.</p>
           ) : (
             <ul className="mt-3 divide-y divide-line">
               {activeOrders.map((order) => (
                 <li key={order.id} className="flex items-center justify-between gap-4 py-3">
                   <div className="min-w-0">
-                    <p className="font-medium">Orden {order.id}, patente {order.vehiclePlate}</p>
-                    <p className="truncate text-sm text-steel-soft">{order.description}</p>
+                    <Link href={`/ordenes/${String(order.id)}`} className="font-medium text-accent underline-offset-2 hover:underline">Orden {order.id}, patente {order.vehiclePlate}</Link>
+                    <p className="truncate text-sm text-ink-soft">{order.description}</p>
                   </div>
                   <StatusBadge status={order.status} />
                 </li>
@@ -81,15 +106,31 @@ export default async function HomePage() {
         </section>
       </div>
 
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section className="panel space-y-3 p-4" aria-labelledby="type-chart">
+          <h2 id="type-chart" className="text-2xl">Movimientos por tipo</h2>
+          {sample.items.length > 0 && <p className="text-sm text-ink-soft">{sampleScope}</p>}
+          <BarList unit="movimientos" empty="Todavía no hay movimientos registrados." bars={byType} />
+        </section>
+        <section className="panel space-y-3 p-4" aria-labelledby="usage-chart">
+          <h2 id="usage-chart" className="text-2xl">Repuestos más usados</h2>
+          <p className="text-sm text-ink-soft">Unidades entregadas a órdenes, descontadas las reversiones.</p>
+          <BarList unit="unidades" empty="No hay salidas a órdenes en estos movimientos." bars={mostUsed} />
+        </section>
+      </div>
+
       <section className="panel p-4" aria-labelledby="movements">
-        <h2 id="movements" className="text-2xl">Últimos movimientos</h2>
+        <div className="flex items-baseline justify-between">
+          <h2 id="movements" className="text-2xl">Últimos movimientos</h2>
+          <Link href="/movimientos" className="text-sm font-medium text-accent underline-offset-2 hover:underline">Ver historial</Link>
+        </div>
         {dashboard.recentMovements.items.length === 0 ? (
-          <p className="mt-3 text-steel-soft">Todavía no se registraron movimientos de stock.</p>
+          <p className="mt-3 text-ink-soft">Todavía no se registraron movimientos de stock.</p>
         ) : (
           <ul className="mt-3 divide-y divide-line">
             {dashboard.recentMovements.items.map((movement) => (
               <li key={movement.id} className="grid gap-1 py-3 sm:grid-cols-[8rem_1fr_auto] sm:items-center sm:gap-4">
-                <span className="text-sm text-steel-soft">{formatDate(movement.createdAt)}</span>
+                <span className="text-sm text-ink-soft">{formatDate(movement.createdAt)}</span>
                 <Link href={`/repuestos/${String(movement.partId)}`} className="min-w-0 truncate">
                   {movementLabels[movement.type]} de <strong>{movement.partName}</strong>
                 </Link>
@@ -110,7 +151,7 @@ function Welcome() {
     <section className="grid items-center gap-10 py-6 md:grid-cols-[1.2fr_1fr]">
       <div>
         <h1 className="text-5xl leading-none md:text-6xl">Cada repuesto en su estante, cada salida con su orden.</h1>
-        <p className="mt-5 max-w-xl text-lg text-steel-soft">
+        <p className="mt-5 max-w-xl text-lg text-ink-soft">
           Pañol registra el stock del taller de transporte: entradas, salidas vinculadas a órdenes de trabajo,
           ajustes por conteo y reversiones, con alertas cuando un repuesto queda por debajo del mínimo.
         </p>
@@ -122,14 +163,22 @@ function Welcome() {
       <div className="panel p-5" aria-hidden="true">
         <div className="flex items-center justify-between border-b border-line pb-3">
           <span className="bin-tag">FIL-0042</span>
-          <span className="text-sm text-steel-soft">Estante A-1</span>
+          <span className="text-sm text-ink-soft">Estante A-1</span>
         </div>
         <p className="mt-3 font-display text-2xl font-semibold">Filtro de aceite</p>
         <div className="mt-4">
           <StockGauge part={{ stock: 3, minimumStock: 5, unit: 'unidades', isLowStock: true }} />
         </div>
-        <p className="mt-4 text-sm text-steel-soft">Ejemplo ilustrativo de cómo se muestra una etiqueta de estante.</p>
+        <p className="mt-4 text-sm text-ink-soft">Ejemplo ilustrativo de cómo se muestra una etiqueta de estante.</p>
       </div>
+      <dl className="grid gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-2 md:col-span-2 lg:grid-cols-4">
+        {movementRules.map(([type, rule]) => (
+          <div key={type} className="bg-surface p-4">
+            <dt className="font-display text-lg font-semibold">{movementLabels[type]}</dt>
+            <dd className="mt-1 text-sm text-ink-soft">{rule}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   )
 }

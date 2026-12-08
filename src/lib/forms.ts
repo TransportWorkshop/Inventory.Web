@@ -16,9 +16,12 @@ export function requireFields(values: Record<string, string>, names: string[]): 
   return Object.keys(errors).length > 0 ? { message: 'Revise los campos marcados.', errors, values } : null
 }
 
-export function toFormState(error: unknown, values: Record<string, string>): FormState {
+export function toFormState(error: unknown, values: Record<string, string>, conflictFields: string[] = []): FormState {
   if (error instanceof ApiError) {
-    return { message: error.message, errors: error.errors, values }
+    const errors = Object.fromEntries(Object.entries(error.errors).map(([key, messages]) => [key.charAt(0).toLowerCase() + key.slice(1), messages]))
+    if (error.status === 409) conflictFields.forEach((field) => { errors[field] = [error.message] })
+    const message = Object.keys(error.errors).length > 0 ? 'Revise los campos marcados.' : error.message
+    return { message, errors, values }
   }
   throw error
 }

@@ -1,8 +1,9 @@
 'use server'
 
 import { cookies } from 'next/headers'
+import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { apiSend, sessionCookie } from '../api'
+import { apiSend, branchCookie, sessionCookie } from '../api'
 import { readFields, readText, requireFields, toFormState } from '../forms'
 import type { FormState, LoginResponse } from '../types'
 
@@ -46,15 +47,23 @@ export async function register(_state: FormState, formData: FormData): Promise<F
   }
   try {
     await apiSend('POST', '/api/auth/register', { ...values, password })
-    await startSession(values.userName ?? '', password)
   } catch (error) {
     return toFormState(error, values)
   }
-  redirect('/')
+  return { ok: true, message: 'Solicitud registrada. Un administrador o gerente debe aprobar su acceso y asignarle un local.' }
 }
 
 export async function logout(): Promise<void> {
   const store = await cookies()
   store.delete(sessionCookie)
+  store.delete(branchCookie)
   redirect('/login')
+}
+
+export async function selectBranch(formData: FormData): Promise<void> {
+  const branchId = readText(formData, 'branchId')
+  if (!/^\d+$/.test(branchId)) return
+  const store = await cookies()
+  store.set(branchCookie, branchId, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/' })
+  revalidatePath('/', 'layout')
 }

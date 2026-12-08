@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { apiGet } from '@/lib/api'
-import { requireAdmin } from '@/lib/session'
+import { requirePermission } from '@/lib/session'
 import type { Category, Page } from '@/lib/types'
 import { PartForm } from '../PartForm'
 
 export const metadata: Metadata = { title: 'Agregar repuesto' }
 
 export default async function NewPartPage() {
-  await requireAdmin()
+  await requirePermission('catalog')
   const categories = await apiGet<Page<Category>>('/api/categories?isEnabled=true&pageSize=100')
 
   return (
@@ -16,7 +16,7 @@ export default async function NewPartPage() {
       <h1 className="text-4xl">Agregar repuesto</h1>
       {categories.items.length === 0 ? (
         <p role="alert" className="panel p-4">
-          Antes de agregar repuestos, <Link href="/categorias" className="text-workshop underline">cree una categoría habilitada</Link>.
+          Antes de agregar repuestos, <Link href="/categorias" className="text-accent underline">cree una categoría habilitada</Link>.
         </p>
       ) : (
         <PartForm categories={categories.items} />
