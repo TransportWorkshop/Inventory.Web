@@ -12,7 +12,7 @@ export function LoginForm({ next }: { next: string }) {
       <input type="hidden" name="next" value={next} />
       <Field name="identifier" label="Correo o nombre de usuario" state={state} autoComplete="username" required maxLength={254} />
       <Field name="password" label="Contraseña" type="password" state={state} autoComplete="current-password" required maxLength={256} />
-      <SubmitButton pendingLabel="Ingresando…">Ingresar</SubmitButton>
+      <SubmitButton pendingLabel="Ingresando…" className="button w-full py-2.5">Ingresar</SubmitButton>
     </form>
   )
 }

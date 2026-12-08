@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { apiFind, apiGet } from '@/lib/api'
-import { requireAdmin } from '@/lib/session'
+import { requirePermission } from '@/lib/session'
 import type { Category, Page, Part } from '@/lib/types'
 import { PartForm } from '../../PartForm'
 
 export const metadata: Metadata = { title: 'Editar repuesto' }
 
 export default async function EditPartPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin()
+  await requirePermission('catalog')
   const { id } = await params
   if (!/^\d+$/.test(id)) notFound()
   const [part, categories] = await Promise.all([

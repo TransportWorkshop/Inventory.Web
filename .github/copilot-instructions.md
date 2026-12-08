@@ -29,7 +29,7 @@ Proyecto: Inventory.Web, el frontend de gestión de inventario de repuestos de u
 - `src/lib/api.ts` (solo servidor) es el único punto de acceso HTTP a la API. Agrega el token Bearer leído de la cookie httpOnly `inventory_session`.
 - Las mutaciones son Server Actions en `src/lib/actions/`, con validación en el servidor y estado de formulario `FormState` consumido con `useActionState`.
 - El navegador nunca recibe el token ni llama a la API directamente. Ningún secreto en variables `NEXT_PUBLIC_`.
-- `src/lib/session.ts` resuelve el usuario actual; las páginas protegidas usan `requireUser` o `requireAdmin`.
+- `src/lib/session.ts` resuelve el usuario actual; las páginas protegidas usan `requireUser` o `requirePermission`, y los controles se muestran según `can` de `src/lib/permissions.ts`, que debe coincidir con las políticas de la API.
 - Componentes compartidos en `src/components/`. El estado global se limita a la sesión (`SessionProvider`).
 - Variable de entorno `API_BASE_URL`: URL de la API, leída solo en el servidor.
 - Los cambios en contratos API, dependencias o arquitectura se coordinan con el líder técnico.

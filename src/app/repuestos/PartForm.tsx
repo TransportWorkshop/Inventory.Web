@@ -34,7 +34,7 @@ export function PartForm({ part, categories }: { part?: Part; categories: Catego
         <input type="checkbox" name="isEnabled" defaultChecked={enabled} className="size-4 accent-workshop" />
         Repuesto habilitado
       </label>
-      {part && <p className="text-sm text-steel-soft">El stock no se edita aquí: se actualiza registrando movimientos desde el detalle del repuesto.</p>}
+      {part && <p className="text-sm text-ink-soft">El stock no se edita aquí: se actualiza registrando movimientos desde el detalle del repuesto.</p>}
       <div className="flex flex-wrap gap-3">
         <SubmitButton pendingLabel="Guardando…">{part ? 'Guardar cambios' : 'Agregar repuesto'}</SubmitButton>
         <Link href={part ? `/repuestos/${String(part.id)}` : '/repuestos'} className="button-quiet">Cancelar</Link>

@@ -11,14 +11,14 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   hint?: string
 }
 
-export function Field({ name, label, state, hint, defaultValue, ...input }: FieldProps) {
+export function Field({ name, label, state, hint, defaultValue, id = name, ...input }: FieldProps) {
   const error = state.errors?.[name]?.[0]
-  const describedBy = [hint && `${name}-hint`, error && `${name}-error`].filter(Boolean).join(' ') || undefined
+  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined
   return (
     <div className="space-y-1">
-      <label htmlFor={name} className="block font-medium">{label}</label>
+      <label htmlFor={id} className="block font-medium">{label}</label>
       <input
-        id={name}
+        id={id}
         name={name}
         className="field"
         defaultValue={state.values?.[name] ?? defaultValue}
@@ -26,8 +26,8 @@ export function Field({ name, label, state, hint, defaultValue, ...input }: Fiel
         aria-describedby={describedBy}
         {...input}
       />
-      {hint && <p id={`${name}-hint`} className="text-sm text-steel-soft">{hint}</p>}
-      {error && <p id={`${name}-error`} className="text-sm font-medium text-alert">{error}</p>}
+      {hint && <p id={`${id}-hint`} className="text-sm text-ink-soft">{hint}</p>}
+      {error && <p id={`${id}-error`} className="text-sm font-medium text-alert">{error}</p>}
     </div>
   )
 }
@@ -63,9 +63,9 @@ export function SelectField({ name, label, state, defaultValue, children, requir
 export function FormMessage({ state }: { state: FormState }) {
   if (!state.message) return null
   return state.ok ? (
-    <p role="status" className="rounded border-l-4 border-ok bg-white px-3 py-2 font-medium text-ok">{state.message}</p>
+    <p role="status" className="appear rounded border-l-4 border-ok bg-surface px-3 py-2 font-medium text-ok">{state.message}</p>
   ) : (
-    <p role="alert" className="rounded border-l-4 border-alert bg-white px-3 py-2 font-medium text-alert">{state.message}</p>
+    <p role="alert" className="appear rounded border-l-4 border-alert bg-surface px-3 py-2 font-medium text-alert">{state.message}</p>
   )
 }
 

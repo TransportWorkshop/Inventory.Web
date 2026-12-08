@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { EmptyState, Pagination, StockGauge } from '@/components/display'
+import { EmptyState, PageHeader, Pagination, StockGauge } from '@/components/display'
 import { apiGet } from '@/lib/api'
-import { isAdmin, requireUser } from '@/lib/session'
+import { can } from '@/lib/permissions'
+import { requireUser } from '@/lib/session'
 import type { Page, Part } from '@/lib/types'
 
 export const metadata: Metadata = { title: 'Repuestos' }
@@ -20,13 +21,11 @@ export default async function PartsPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-4xl">Repuestos</h1>
-          <p className="text-steel-soft">{parts.total} {parts.total === 1 ? 'repuesto registrado' : 'repuestos registrados'} con los filtros actuales.</p>
-        </div>
-        {isAdmin(user) && <Link href="/repuestos/nuevo" className="button">Agregar repuesto</Link>}
-      </header>
+      <PageHeader
+        title="Repuestos"
+        description={`${String(parts.total)} ${parts.total === 1 ? 'repuesto registrado' : 'repuestos registrados'} con los filtros actuales.`}
+        action={can(user, 'catalog') && <Link href="/repuestos/nuevo" className="button">Agregar repuesto</Link>}
+      />
 
       <form role="search" className="panel flex flex-wrap items-end gap-4 p-4">
         <div className="min-w-60 flex-1 space-y-1">
@@ -42,30 +41,30 @@ export default async function PartsPage({ searchParams }: { searchParams: Promis
 
       {parts.items.length === 0 ? (
         <EmptyState title="No hay repuestos para mostrar">
-          {q || bajo ? 'Pruebe con otro término o quite el filtro de stock.' : isAdmin(user) ? 'Agregue el primer repuesto del catálogo.' : 'Un administrador todavía no cargó repuestos.'}
+          {q || bajo ? 'Pruebe con otro término o quite el filtro de stock.' : can(user, 'catalog') ? 'Agregue el primer repuesto del catálogo.' : 'El encargado de pañol todavía no cargó repuestos.'}
         </EmptyState>
       ) : (
         <div className="panel overflow-x-auto">
-          <table className="w-full min-w-[40rem] text-left">
+          <table className="w-full text-left sm:min-w-[40rem]">
             <caption className="sr-only">Listado de repuestos</caption>
-            <thead className="border-b border-line bg-bench/60 text-sm text-steel-soft">
+            <thead className="border-b border-line text-sm text-ink-soft max-sm:sr-only">
               <tr>
-                <th scope="col" className="px-4 py-2 font-medium">Código</th>
-                <th scope="col" className="px-4 py-2 font-medium">Repuesto</th>
-                <th scope="col" className="px-4 py-2 font-medium">Ubicación</th>
-                <th scope="col" className="px-4 py-2 font-medium">Stock</th>
+                <th scope="col" className="px-4 py-2.5 font-semibold">Código</th>
+                <th scope="col" className="px-4 py-2.5 font-semibold">Repuesto</th>
+                <th scope="col" className="px-4 py-2.5 font-semibold">Ubicación</th>
+                <th scope="col" className="px-4 py-2.5 font-semibold">Stock</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {parts.items.map((part) => (
-                <tr key={part.id} className={part.isEnabled ? '' : 'text-steel-soft'}>
-                  <td className="px-4 py-3"><span className="bin-tag">{part.code}</span></td>
-                  <td className="px-4 py-3">
-                    <Link href={`/repuestos/${String(part.id)}`} className="font-medium text-workshop underline-offset-2 hover:underline">{part.name}</Link>
-                    <p className="text-sm text-steel-soft">{part.categoryName}{part.isEnabled ? '' : ', deshabilitado'}</p>
+                <tr key={part.id} className={`transition-colors hover:bg-bench/40 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:items-center max-sm:gap-x-4 max-sm:gap-y-2 max-sm:p-4 ${part.isEnabled ? '' : 'text-ink-soft'}`}>
+                  <td className="px-4 py-2.5 max-sm:p-0"><span className="bin-tag">{part.code}</span></td>
+                  <td className="px-4 py-2.5 max-sm:p-0">
+                    <Link href={`/repuestos/${String(part.id)}`} className="font-medium text-accent underline-offset-2 hover:underline">{part.name}</Link>
+                    <p className="text-sm text-ink-soft">{part.categoryName}{part.isEnabled ? '' : ', deshabilitado'}</p>
                   </td>
-                  <td className="px-4 py-3">{part.location}</td>
-                  <td className="px-4 py-3"><StockGauge part={part} /></td>
+                  <td className="px-4 py-2.5 max-sm:p-0 max-sm:text-sm">{part.location}</td>
+                  <td className="px-4 py-2.5 max-sm:p-0"><StockGauge part={part} /></td>
                 </tr>
               ))}
             </tbody>

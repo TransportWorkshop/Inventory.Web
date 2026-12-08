@@ -1,21 +1,17 @@
 'use client'
 
 import { createContext, useContext, type ReactNode } from 'react'
-import type { User } from '@/lib/types'
+import type { MyBranches, User } from '@/lib/types'
 
 type Session = {
   user: User | null
-  isAdmin: boolean
+  branches: MyBranches | null
 }
 
-const SessionContext = createContext<Session>({ user: null, isAdmin: false })
+const SessionContext = createContext<Session>({ user: null, branches: null })
 
-export function SessionProvider({ user, children }: { user: User | null; children: ReactNode }) {
-  return (
-    <SessionContext value={{ user, isAdmin: user?.roles.includes('Administrator') ?? false }}>
-      {children}
-    </SessionContext>
-  )
+export function SessionProvider({ user, branches, children }: Session & { children: ReactNode }) {
+  return <SessionContext value={{ user, branches }}>{children}</SessionContext>
 }
 
 export function useSession(): Session {

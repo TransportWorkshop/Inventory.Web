@@ -29,7 +29,7 @@ Proyecto: Inventory.Web, el frontend de gestión de inventario de repuestos de u
 - `src/lib/api.ts` (solo servidor) es el único punto de acceso HTTP a la API. Agrega el token Bearer leído de la cookie httpOnly `inventory_session`.
 - Las mutaciones son Server Actions en `src/lib/actions/`, con validación en el servidor y estado de formulario `FormState` consumido con `useActionState`.
 - El navegador nunca recibe el token ni llama a la API directamente. Ningún secreto en variables `NEXT_PUBLIC_`.
-- `src/lib/session.ts` resuelve el usuario actual; las páginas protegidas usan `requireUser` o `requireAdmin`.
+- `src/lib/session.ts` resuelve el usuario actual; las páginas protegidas usan `requireUser` o `requirePermission`, y los controles se muestran según `can` de `src/lib/permissions.ts`, que debe coincidir con las políticas de la API.
 - Componentes compartidos en `src/components/`. El estado global se limita a la sesión (`SessionProvider`).
 - Variable de entorno `API_BASE_URL`: URL de la API, leída solo en el servidor.
 - Los cambios en contratos API, dependencias o arquitectura se coordinan con el líder técnico.
@@ -39,3 +39,21 @@ Proyecto: Inventory.Web, el frontend de gestión de inventario de repuestos de u
 - Ramas: `feature/nombre-tarea` o `fix/nombre-tarea` desde `main`. Pull Request obligatorio con revisión.
 - Implementar exclusivamente la tarea asignada en `PLAN_TRABAJO.md`, ubicado en el repositorio Inventory.Api.
 - Antes de abrir un PR: `npm run typecheck`, `npm run lint` y `npm run build` sin errores.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
