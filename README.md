@@ -48,8 +48,8 @@ La API debe permitir el origen del frontend en `Cors:AllowedOrigins`, aunque las
 | Ruta | Contenido |
 |---|---|
 | `/` | Panel con stock bajo, órdenes activas y últimos movimientos; presentación si no hay sesión. |
-| `/login`, `/registro` | Ingreso con correo o usuario y alta de cuenta. El alta no inicia sesión: envía un correo de confirmación. |
-| `/confirmar` | Pública. Con `usuario` y `codigo` del enlace, confirma el correo y lleva al login; sin ellos, o con un enlace vencido, permite pedir uno nuevo. |
+| `/login`, `/registro` | Ingreso y solicitud de cuenta. Un administrador o gerente debe asignar un local y aprobar el acceso. No se envían correos. |
+| `/confirmar` | Redirige al ingreso; los enlaces anteriores dejaron de activar cuentas. |
 | `/repuestos` | Listado con búsqueda, filtro de stock bajo y paginación. |
 | `/repuestos/[id]` | Detalle, stock respecto del mínimo, registro de movimientos, historial y reversiones. |
 | `/repuestos/nuevo`, `/repuestos/[id]/editar` | Formulario de repuesto. El stock no se edita: cambia solo con movimientos. |
@@ -80,4 +80,4 @@ Preparado, no ejecutado. Guía completa en `Inventory.Api/docs/DESPLIEGUE_MONSTE
 1. Importar el repositorio; Next.js y `npm run build` se detectan solos. Node sale de `engines` en `package.json` (`24.x`).
 2. Variables de Production: `API_BASE_URL` con la URL HTTPS de la API (sin `NEXT_PUBLIC_`) y, opcional, `ENVIRONMENT_NOTICE` con el aviso que se muestra en el pie mientras la base tenga datos de prueba. Los cambios de variables requieren volver a desplegar.
 3. Elegir la región de funciones más cercana a la API.
-4. Verificar login, cierre de sesión, cookies `Secure` y `HttpOnly`, cambio de local, una operación de stock, exportación CSV y el enlace del correo de confirmación.
+4. Verificar login, cierre de sesión, cookies `Secure` y `HttpOnly`, cambio de local, una operación de stock, exportación CSV y aprobación de solicitudes.

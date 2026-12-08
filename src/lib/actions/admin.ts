@@ -63,6 +63,16 @@ export async function setUserStatus(id: string, isEnabled: boolean): Promise<For
   return { ok: true }
 }
 
+export async function reviewRegistration(id: string, approve: boolean): Promise<FormState> {
+  try {
+    await apiSend('PUT', `/api/users/${id}/approval/${String(approve)}`)
+  } catch (error) {
+    return toFormState(error, {})
+  }
+  revalidatePath('/admin/usuarios')
+  return { ok: true }
+}
+
 export async function changeUserPassword(id: string, _state: FormState, formData: FormData): Promise<FormState> {
   const password = readText(formData, 'password')
   const confirmation = readText(formData, 'confirmation')

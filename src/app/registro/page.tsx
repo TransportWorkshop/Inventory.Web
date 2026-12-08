@@ -13,7 +13,7 @@ export default async function RegisterPage() {
   return (
     <AuthCard
       title="Crear cuenta"
-      intro="Las cuentas nuevas pueden consultar el inventario. Le enviaremos un correo para confirmar la dirección; un administrador puede asignar más permisos."
+      intro="Un administrador o gerente revisará su solicitud y asignará su local antes de habilitar el acceso."
       footer={<>¿Ya tiene cuenta? <Link href="/login" className="font-medium text-accent underline underline-offset-2">Ingrese</Link>.</>}
     >
       <RegisterForm />

@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { ApiError, apiSend, branchCookie, sessionCookie } from '../api'
+import { apiSend, branchCookie, sessionCookie } from '../api'
 import { readFields, readText, requireFields, toFormState } from '../forms'
 import type { FormState, LoginResponse } from '../types'
 
@@ -50,31 +50,7 @@ export async function register(_state: FormState, formData: FormData): Promise<F
   } catch (error) {
     return toFormState(error, values)
   }
-  return { ok: true, message: `Le enviamos un correo a ${values.email ?? ''}. Abra el enlace para activar su cuenta; vence en 24 horas.` }
-}
-
-export async function confirmEmail(formData: FormData): Promise<void> {
-  const userId = readText(formData, 'userId')
-  const code = readText(formData, 'code')
-  try {
-    await apiSend('POST', '/api/auth/confirm-email', { userId, code })
-  } catch (error) {
-    if (error instanceof ApiError && error.status < 500) redirect('/confirmar?estado=invalido')
-    throw error
-  }
-  redirect('/login?motivo=confirmado')
-}
-
-export async function resendConfirmation(_state: FormState, formData: FormData): Promise<FormState> {
-  const values = readFields(formData, ['email'])
-  const missing = requireFields(values, ['email'])
-  if (missing) return missing
-  try {
-    await apiSend('POST', '/api/auth/resend-confirmation', values)
-  } catch (error) {
-    return toFormState(error, values)
-  }
-  return { ok: true, message: 'Si la cuenta existe y falta confirmarla, le enviamos un enlace nuevo. Revise también la carpeta de correo no deseado.' }
+  return { ok: true, message: 'Solicitud registrada. Un administrador o gerente debe aprobar su acceso y asignarle un local.' }
 }
 
 export async function logout(): Promise<void> {

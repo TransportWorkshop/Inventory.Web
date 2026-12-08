@@ -11,7 +11,7 @@ export function RegisterForm() {
     return (
       <div className="space-y-3">
         <FormMessage state={state} />
-        <p className="text-ink-soft">¿No le llegó? <Link href="/confirmar" className="font-medium text-accent underline underline-offset-2">Pida un enlace nuevo</Link>.</p>
+        <p className="text-ink-soft"><Link href="/login" className="font-medium text-accent underline underline-offset-2">Volver al ingreso</Link></p>
       </div>
     )
   }

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { EmptyState, Pagination } from '@/components/display'
 import { ActionButton } from '@/components/forms'
-import { setUserStatus } from '@/lib/actions/admin'
+import { reviewRegistration, setUserStatus } from '@/lib/actions/admin'
 import { apiGet } from '@/lib/api'
 import { can, canManageAccount, protectedRoles } from '@/lib/permissions'
 import { getCurrentUser } from '@/lib/session'
@@ -45,10 +45,19 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                     {user.roles.map((role) => (
                       <span key={role} className="rounded bg-bench px-1.5 py-0.5">{roleLabel(role)}</span>
                     ))}
-                    {!user.isEnabled && <span className="rounded border border-alert px-1.5 py-0.5 text-alert">Deshabilitada</span>}
+                    {user.approvalStatus === 'Pending' && <span className="rounded border border-signal px-1.5 py-0.5">Pendiente de aprobación</span>}
+                    {user.approvalStatus === 'Rejected' && <span className="rounded border border-alert px-1.5 py-0.5 text-alert">Solicitud rechazada</span>}
+                    {user.approvalStatus === 'Approved' && !user.isEnabled && <span className="rounded border border-alert px-1.5 py-0.5 text-alert">Deshabilitada</span>}
                   </p>
+                  {user.approvalStatus === 'Pending' && user.branchIds.length === 0 && <p className="mt-1 text-sm text-ink-soft">Abra la cuenta y asígnele un local antes de aprobarla.</p>}
                 </div>
-                {user.id !== current?.id && canManageAccount(current, user.roles) && (
+                {user.approvalStatus === 'Pending' && canManageAccount(current, user.roles) && (
+                  <div className="flex flex-wrap gap-2">
+                    <ActionButton action={reviewRegistration.bind(null, user.id, true)} label="Aprobar" pendingLabel="Guardando…" className="button" />
+                    <ActionButton action={reviewRegistration.bind(null, user.id, false)} label="Rechazar" pendingLabel="Guardando…" className="button-danger" confirmation={`¿Rechazar la solicitud de ${user.displayName}?`} />
+                  </div>
+                )}
+                {user.approvalStatus === 'Approved' && user.id !== current?.id && canManageAccount(current, user.roles) && (
                   <ActionButton
                     action={setUserStatus.bind(null, user.id, !user.isEnabled)}
                     label={user.isEnabled ? 'Deshabilitar' : 'Habilitar'}

@@ -106,6 +106,7 @@ export type FormState = {
 export type ManagedUser = User & {
   isEnabled: boolean
   branchIds: number[]
+  approvalStatus: 'Pending' | 'Approved' | 'Rejected'
 }
 
 export type Role = {
