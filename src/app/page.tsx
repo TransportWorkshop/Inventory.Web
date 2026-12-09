@@ -160,16 +160,11 @@ function Welcome() {
           <Link href="/registro" className="button-quiet">Crear cuenta</Link>
         </div>
       </div>
-      <div className="panel p-5" aria-hidden="true">
-        <div className="flex items-center justify-between border-b border-line pb-3">
-          <span className="bin-tag">FIL-0042</span>
-          <span className="text-sm text-ink-soft">Estante A-1</span>
-        </div>
-        <p className="mt-3 font-display text-2xl font-semibold">Filtro de aceite</p>
-        <div className="mt-4">
-          <StockGauge part={{ stock: 3, minimumStock: 5, unit: 'unidades', isLowStock: true }} />
-        </div>
-        <p className="mt-4 text-sm text-ink-soft">Ejemplo ilustrativo de cómo se muestra una etiqueta de estante.</p>
+      <div className="relative overflow-hidden rounded-lg border-b-4 border-signal bg-steel p-8 text-white">
+        <div aria-hidden="true" className="absolute -right-14 -top-16 size-52 rotate-45 border-[28px] border-workshop/60" />
+        <p className="relative text-xs font-bold uppercase tracking-widest text-signal">Gestión del taller</p>
+        <p className="relative mt-4 max-w-sm font-display text-3xl font-semibold">El trabajo del taller, organizado en un solo lugar.</p>
+        <p className="relative mt-4 max-w-sm text-sm text-slate-300">Consulte repuestos, siga las órdenes y mantenga un historial de los movimientos.</p>
       </div>
       <dl className="grid gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-2 md:col-span-2 lg:grid-cols-4">
         {movementRules.map(([type, rule]) => (

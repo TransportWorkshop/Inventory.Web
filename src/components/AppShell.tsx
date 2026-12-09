@@ -110,7 +110,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             id="app-nav"
             className={`${open ? 'appear flex' : 'hidden'} flex-col bg-steel text-white lg:sticky lg:top-14 ${collapsed ? 'lg:hidden' : 'lg:flex'} lg:h-[calc(100dvh-3.5rem)] lg:w-60 lg:shrink-0`}
           >
-            <nav aria-label="Principal" className="space-y-4 p-3 lg:flex-1 lg:overflow-y-auto lg:py-4">
+            <nav aria-label="Principal" className="space-y-4 border-l-4 border-signal/70 p-3 lg:flex-1 lg:overflow-y-auto lg:py-4">
               {visible.map((section) => (
                 <div key={section.title}>
                   <p className="px-3 pb-1 text-xs font-semibold tracking-wide text-signal/90">{section.title}</p>

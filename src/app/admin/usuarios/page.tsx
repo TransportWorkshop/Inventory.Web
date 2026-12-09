@@ -24,8 +24,10 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="grid gap-6 lg:grid-cols-[22rem_1fr]">
-      <section className="panel h-fit p-5" aria-labelledby="new-user">
+      <section className="panel h-fit overflow-hidden border-t-4 border-t-signal p-5" aria-labelledby="new-user">
+        <p className="mb-1 text-xs font-bold uppercase tracking-wider text-accent">Administración de accesos</p>
         <h2 id="new-user" className="text-2xl">Nuevo usuario</h2>
+        <p className="mt-1 text-sm text-ink-soft">Complete los datos para crear una cuenta.</p>
         <UserForm roles={can(current, 'admin') ? roles : roles.filter((role) => !protectedRoles.includes(role.name))} branches={companies.flatMap((company) => company.branches)} />
       </section>
       <section aria-labelledby="user-list" className="min-w-0 space-y-3">
@@ -38,7 +40,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         ) : (
           <ul className="panel divide-y divide-line">
             {users.items.map((user) => (
-              <li key={user.id} className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 transition-colors hover:bg-bench/40 sm:px-5">
+              <li key={user.id} className="flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-transparent px-4 py-4 transition-colors hover:border-l-signal hover:bg-bench/60 sm:px-5">
                 <div className="min-w-0">
                   <Link href={`/admin/usuarios/${user.id}`} className="font-medium text-accent underline-offset-2 hover:underline">
                     {user.displayName}
@@ -52,6 +54,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                     {user.approvalStatus === 'Pending' && <span className="rounded border border-signal px-1.5 py-0.5">Pendiente de aprobación</span>}
                     {user.approvalStatus === 'Rejected' && <span className="rounded border border-alert px-1.5 py-0.5 text-alert">Solicitud rechazada</span>}
                     {user.approvalStatus === 'Approved' && !user.isEnabled && <span className="rounded border border-alert px-1.5 py-0.5 text-alert">Deshabilitada</span>}
+                    {user.approvalStatus === 'Approved' && user.isEnabled && <span className="rounded border border-ok px-1.5 py-0.5 text-ok">Habilitada</span>}
                   </p>
                 </div>
                 {user.approvalStatus === 'Pending' && canManageAccount(current, user.roles) && (
