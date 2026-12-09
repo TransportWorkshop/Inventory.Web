@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, type InputHTMLAttributes, type ReactNode } from 'react'
+import { useActionState, useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import { useFormStatus } from 'react-dom'
 import type { FormState } from '@/lib/types'
 
@@ -11,21 +11,26 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   hint?: string
 }
 
-export function Field({ name, label, state, hint, defaultValue, id = name, ...input }: FieldProps) {
+export function Field({ name, label, state, hint, defaultValue, id = name, type, ...input }: FieldProps) {
+  const [showPassword, setShowPassword] = useState(false)
   const error = state.errors?.[name]?.[0]
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined
   return (
     <div className="space-y-1">
       <label htmlFor={id} className="block font-medium">{label}</label>
+      <div className="relative">
       <input
         id={id}
         name={name}
-        className="field"
-        defaultValue={state.values?.[name] ?? defaultValue}
+        className={type === 'password' ? 'field pr-24' : 'field'}
+        type={type === 'password' && showPassword ? 'text' : type}
+        defaultValue={input.value === undefined ? state.values?.[name] ?? defaultValue : undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         {...input}
       />
+      {type === 'password' && <button type="button" className="absolute inset-y-0 right-3 text-sm font-medium text-accent" aria-controls={id} aria-pressed={showPassword} onClick={() => { setShowPassword(!showPassword) }}>{showPassword ? 'Ocultar' : 'Mostrar'}</button>}
+      </div>
       {hint && <p id={`${id}-hint`} className="text-sm text-ink-soft">{hint}</p>}
       {error && <p id={`${id}-error`} className="text-sm font-medium text-alert">{error}</p>}
     </div>

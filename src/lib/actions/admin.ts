@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { apiSend } from '../api'
+import { apiGet, apiSend } from '../api'
 import { readFields, readText, requireFields, toFormState } from '../forms'
 import type { FormState, ManagedUser } from '../types'
 
@@ -71,6 +71,27 @@ export async function reviewRegistration(id: string, approve: boolean): Promise<
   }
   revalidatePath('/admin/usuarios')
   return { ok: true }
+}
+
+export async function approveRegistration(id: string, _state: FormState, formData: FormData): Promise<FormState> {
+  const branchId = Number(readText(formData, 'branchId'))
+  if (!Number.isInteger(branchId) || branchId <= 0) return { message: 'Seleccione un local.' }
+  try {
+    const user = await apiGet<ManagedUser>(`/api/users/${id}`)
+    if (user.approvalStatus !== 'Pending') return { message: 'Esta solicitud ya fue revisada.' }
+    await apiSend('PUT', `/api/users/${id}`, { displayName: user.displayName, userName: user.userName, email: user.email, roles: user.roles, branchIds: [...new Set([...user.branchIds, branchId])] })
+  } catch (error) {
+    return toFormState(error, {})
+  }
+  try {
+    await apiSend('PUT', `/api/users/${id}/approval/true`)
+  } catch (error) {
+    revalidatePath('/admin/usuarios')
+    const result = toFormState(error, {})
+    return { ...result, message: `Se asignó el local, pero no se aprobó la cuenta. ${result.message ?? 'Intente nuevamente.'}` }
+  }
+  revalidatePath('/admin/usuarios')
+  return { ok: true, message: 'Cuenta aprobada.' }
 }
 
 export async function changeUserPassword(id: string, _state: FormState, formData: FormData): Promise<FormState> {

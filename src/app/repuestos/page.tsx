@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { EmptyState, PageHeader, Pagination, StockGauge } from '@/components/display'
+import { SearchInput } from '@/components/SearchInput'
 import { apiGet } from '@/lib/api'
 import { can } from '@/lib/permissions'
 import { requireUser } from '@/lib/session'
@@ -24,13 +25,13 @@ export default async function PartsPage({ searchParams }: { searchParams: Promis
       <PageHeader
         title="Repuestos"
         description={`${String(parts.total)} ${parts.total === 1 ? 'repuesto registrado' : 'repuestos registrados'} con los filtros actuales.`}
-        action={can(user, 'catalog') && <Link href="/repuestos/nuevo" className="button">Agregar repuesto</Link>}
+        action={can(user, 'catalog') && <Link href="/repuestos/nuevo" className="button">Nuevo repuesto</Link>}
       />
 
       <form role="search" className="panel flex flex-wrap items-end gap-4 p-4">
         <div className="min-w-60 flex-1 space-y-1">
           <label htmlFor="q" className="block font-medium">Buscar por código o nombre</label>
-          <input id="q" name="q" type="search" defaultValue={q} maxLength={100} className="field" />
+          <SearchInput initialValue={q} />
         </div>
         <label className="flex items-center gap-2 py-2">
           <input type="checkbox" name="bajo" value="1" defaultChecked={Boolean(bajo)} className="size-4 accent-workshop" />

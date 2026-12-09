@@ -9,6 +9,7 @@ import { getCurrentUser } from '@/lib/session'
 import type { Company, ManagedUser, Page, Role } from '@/lib/types'
 import { roleLabel } from '../roleLabels'
 import { UserForm } from './UserForm'
+import { ApprovalForm } from './ApprovalForm'
 
 export const metadata: Metadata = { title: 'Usuarios' }
 
@@ -49,11 +50,10 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                     {user.approvalStatus === 'Rejected' && <span className="rounded border border-alert px-1.5 py-0.5 text-alert">Solicitud rechazada</span>}
                     {user.approvalStatus === 'Approved' && !user.isEnabled && <span className="rounded border border-alert px-1.5 py-0.5 text-alert">Deshabilitada</span>}
                   </p>
-                  {user.approvalStatus === 'Pending' && user.branchIds.length === 0 && <p className="mt-1 text-sm text-ink-soft">Abra la cuenta y asígnele un local antes de aprobarla.</p>}
                 </div>
                 {user.approvalStatus === 'Pending' && canManageAccount(current, user.roles) && (
                   <div className="flex flex-wrap gap-2">
-                    <ActionButton action={reviewRegistration.bind(null, user.id, true)} label="Aprobar" pendingLabel="Guardando…" className="button" />
+                    <ApprovalForm userId={user.id} branches={companies.flatMap((company) => company.branches)} selected={user.branchIds} />
                     <ActionButton action={reviewRegistration.bind(null, user.id, false)} label="Rechazar" pendingLabel="Guardando…" className="button-danger" confirmation={`¿Rechazar la solicitud de ${user.displayName}?`} />
                   </div>
                 )}

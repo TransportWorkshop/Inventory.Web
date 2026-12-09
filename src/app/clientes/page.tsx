@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { EmptyState, PageHeader, Pagination } from '@/components/display'
+import { SearchInput } from '@/components/SearchInput'
 import { apiGet } from '@/lib/api'
 import { requirePermission } from '@/lib/session'
 import type { Client, Page } from '@/lib/types'
@@ -27,7 +28,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
           <form role="search" className="flex flex-wrap items-end gap-3">
             <div className="min-w-56 flex-1 space-y-1">
               <label htmlFor="q" className="block font-medium">Buscar por nombre o CUIT</label>
-              <input id="q" name="q" type="search" defaultValue={q} maxLength={100} className="field" />
+              <SearchInput initialValue={q} />
             </div>
             <button type="submit" className="button-quiet">Buscar</button>
           </form>
