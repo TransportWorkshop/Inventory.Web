@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: 'Órdenes de trabajo' }
 
 const nextStatus: Partial<Record<WorkOrderStatus, { status: WorkOrderStatus; label: string; permission: 'progress' | 'fleet' }>> = {
   Open: { status: 'InProgress', label: 'Iniciar trabajo', permission: 'progress' },
-  InProgress: { status: 'Closed', label: 'Cerrar orden', permission: 'fleet' },
+  InProgress: { status: 'Closed', label: 'Cerrar orden', permission: 'progress' },
 }
 
 const orderAccent: Record<WorkOrderStatus, string> = {

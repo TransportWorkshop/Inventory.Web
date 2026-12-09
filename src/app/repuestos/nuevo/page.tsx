@@ -5,7 +5,7 @@ import { requirePermission } from '@/lib/session'
 import type { Category, Page } from '@/lib/types'
 import { PartForm } from '../PartForm'
 
-export const metadata: Metadata = { title: 'Agregar repuesto' }
+export const metadata: Metadata = { title: 'Nuevo repuesto' }
 
 export default async function NewPartPage() {
   await requirePermission('catalog')
@@ -13,7 +13,7 @@ export default async function NewPartPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-4xl">Agregar repuesto</h1>
+      <h1 className="text-4xl">Nuevo repuesto</h1>
       {categories.items.length === 0 ? (
         <p role="alert" className="panel p-4">
           Antes de agregar repuestos, <Link href="/categorias" className="text-accent underline">cree una categoría habilitada</Link>.

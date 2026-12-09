@@ -9,6 +9,7 @@ import { getCurrentUser } from '@/lib/session'
 import type { Company, ManagedUser, Page, Role } from '@/lib/types'
 import { roleLabel } from '../roleLabels'
 import { UserForm } from './UserForm'
+import { ApprovalForm } from './ApprovalForm'
 
 export const metadata: Metadata = { title: 'Usuarios' }
 
@@ -27,14 +28,17 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         <h2 id="new-user" className="text-2xl">Nuevo usuario</h2>
         <UserForm roles={can(current, 'admin') ? roles : roles.filter((role) => !protectedRoles.includes(role.name))} branches={companies.flatMap((company) => company.branches)} />
       </section>
-      <section aria-labelledby="user-list">
-        <h2 id="user-list" className="sr-only">Cuentas registradas</h2>
+      <section aria-labelledby="user-list" className="min-w-0 space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-line pb-3">
+          <div><h2 id="user-list" className="text-2xl">Cuentas registradas</h2><p className="text-sm text-ink-soft">Revise solicitudes y gestione el acceso de cada persona.</p></div>
+          <span className="text-sm font-medium text-ink-soft">{users.total} {users.total === 1 ? 'cuenta' : 'cuentas'}</span>
+        </div>
         {users.items.length === 0 ? (
           <EmptyState title="No hay cuentas registradas" />
         ) : (
           <ul className="panel divide-y divide-line">
             {users.items.map((user) => (
-              <li key={user.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+              <li key={user.id} className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 transition-colors hover:bg-bench/40 sm:px-5">
                 <div className="min-w-0">
                   <Link href={`/admin/usuarios/${user.id}`} className="font-medium text-accent underline-offset-2 hover:underline">
                     {user.displayName}
@@ -49,11 +53,10 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                     {user.approvalStatus === 'Rejected' && <span className="rounded border border-alert px-1.5 py-0.5 text-alert">Solicitud rechazada</span>}
                     {user.approvalStatus === 'Approved' && !user.isEnabled && <span className="rounded border border-alert px-1.5 py-0.5 text-alert">Deshabilitada</span>}
                   </p>
-                  {user.approvalStatus === 'Pending' && user.branchIds.length === 0 && <p className="mt-1 text-sm text-ink-soft">Abra la cuenta y asígnele un local antes de aprobarla.</p>}
                 </div>
                 {user.approvalStatus === 'Pending' && canManageAccount(current, user.roles) && (
-                  <div className="flex flex-wrap gap-2">
-                    <ActionButton action={reviewRegistration.bind(null, user.id, true)} label="Aprobar" pendingLabel="Guardando…" className="button" />
+                  <div className="flex w-full flex-wrap items-end gap-2 rounded-md border border-line bg-bench/60 p-3">
+                    <ApprovalForm userId={user.id} branches={companies.flatMap((company) => company.branches)} selected={user.branchIds} />
                     <ActionButton action={reviewRegistration.bind(null, user.id, false)} label="Rechazar" pendingLabel="Guardando…" className="button-danger" confirmation={`¿Rechazar la solicitud de ${user.displayName}?`} />
                   </div>
                 )}
