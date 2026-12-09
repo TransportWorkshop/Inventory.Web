@@ -80,8 +80,9 @@ export function PlateTag({ plate }: { plate: string }) {
 
 export function PageHeader({ title, description, action }: { title: string; description?: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
-      <div className="max-w-2xl">
+    <header className="relative flex flex-wrap items-end justify-between gap-4 overflow-hidden rounded-lg border border-line bg-surface px-5 py-5 sm:px-6">
+      <span aria-hidden="true" className="pointer-events-none absolute -right-5 -top-9 h-24 w-24 rotate-45 border-[14px] border-workshop/10" />
+      <div className="max-w-2xl border-l-4 border-signal pl-4">
         <h1 className="text-3xl sm:text-4xl">{title}</h1>
         {description && <p className="mt-1 text-ink-soft">{description}</p>}
       </div>

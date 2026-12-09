@@ -15,7 +15,7 @@ export function AdminTabs() {
   const pathname = usePathname()
   const admin = can(useSession().user, 'admin')
   return (
-    <nav aria-label="Administración" className="flex gap-6 border-b border-line">
+    <nav aria-label="Administración" className="flex flex-wrap gap-x-6 gap-y-2 border-b border-line">
       {tabs.filter((tab) => admin || !tab.adminOnly).map((tab) => (
         <Link
           key={tab.href}
