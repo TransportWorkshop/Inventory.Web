@@ -89,6 +89,47 @@
     @apply rounded-md border border-line bg-surface;
   }
 
+  .auth-stage {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding-block: 1rem 2rem;
+  }
+
+  .auth-stage::before,
+  .auth-stage::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .auth-stage::before {
+    top: 0;
+    right: max(0px, calc(50% - 20rem));
+    width: min(22rem, 65vw);
+    height: 14rem;
+    border: 1px solid color-mix(in srgb, var(--color-workshop) 35%, transparent);
+    background: color-mix(in srgb, var(--color-workshop) 12%, transparent);
+    clip-path: polygon(22% 0, 100% 0, 100% 78%, 78% 100%, 0 100%, 0 22%);
+    transform: translate(15%, -6%);
+  }
+
+  .auth-stage::after {
+    bottom: 0;
+    left: max(0px, calc(50% - 19rem));
+    width: min(12rem, 35vw);
+    height: 7rem;
+    border-left: 5px solid var(--color-signal);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-workshop) 45%, transparent);
+    transform: translate(-12%, 10%) skewX(-18deg);
+    opacity: .7;
+  }
+
+  .auth-card {
+    box-shadow: 0 14px 36px rgb(15 30 42 / 12%);
+  }
+
   .appear {
     animation: appear 160ms ease-out;
   }

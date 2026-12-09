@@ -9,7 +9,8 @@ export function AuthCard({ title, intro, notice, children, footer }: {
   footer: ReactNode
 }) {
   return (
-    <section className="panel mx-auto max-w-md overflow-hidden border-t-4 border-t-signal p-6 sm:p-8">
+    <div className="auth-stage">
+    <section className="auth-card panel mx-auto max-w-md overflow-hidden border-t-4 border-t-signal p-6 sm:p-8">
       <div className="flex items-center gap-3">
         <span className="flex size-12 items-center justify-center rounded-md border border-line bg-bench"><LogoMark className="size-8" /></span>
         <span className="font-display text-lg font-bold uppercase tracking-wider text-ink-soft">Pañol · Taller</span>
@@ -22,5 +23,6 @@ export function AuthCard({ title, intro, notice, children, footer }: {
         <p className="border-t border-line pt-4 text-ink-soft">{footer}</p>
       </div>
     </section>
+    </div>
   )
 }
