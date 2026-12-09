@@ -22,14 +22,14 @@ export function Field({ name, label, state, hint, defaultValue, id = name, type,
       <input
         id={id}
         name={name}
-        className={type === 'password' ? 'field pr-24' : 'field'}
+        className={type === 'password' ? 'field pr-14' : 'field'}
         type={type === 'password' && showPassword ? 'text' : type}
         defaultValue={input.value === undefined ? state.values?.[name] ?? defaultValue : undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         {...input}
       />
-      {type === 'password' && <button type="button" className="absolute inset-y-0 right-3 text-sm font-medium text-accent" aria-controls={id} aria-pressed={showPassword} onClick={() => { setShowPassword(!showPassword) }}>{showPassword ? 'Ocultar' : 'Mostrar'}</button>}
+      {type === 'password' && <button type="button" className="absolute inset-y-1 right-1 flex w-10 items-center justify-center rounded text-ink-soft transition-colors hover:bg-bench hover:text-accent" aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} aria-controls={id} aria-pressed={showPassword} onClick={() => { setShowPassword(!showPassword) }}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-5"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />{showPassword && <path d="M4 4l16 16" />}</svg></button>}
       </div>
       {hint && <p id={`${id}-hint`} className="text-sm text-ink-soft">{hint}</p>}
       {error && <p id={`${id}-error`} className="text-sm font-medium text-alert">{error}</p>}
